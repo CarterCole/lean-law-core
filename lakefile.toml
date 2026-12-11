@@ -1,0 +1,6 @@
+name = "lean-law-core"
+version = "0.1.0"
+defaultTargets = ["LawCore"]
+
+[[lean_lib]]
+name = "LawCore"
