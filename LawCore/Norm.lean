@@ -49,6 +49,66 @@ theorem Force.clash_symm {a b : Force} : a.Clash b → b.Clash a := by
 theorem Force.clash_irrefl (a : Force) : ¬ a.Clash a := by
   cases a <;> simp [Force.Clash]
 
+/-! ### What each force asks of conduct
+
+The clash table above is not arbitrary. From Lexifina's
+`Logic.Kernel.Comply`: lawful conduct says whether doing the act is lawful
+and whether not doing it is. Each force asks something of that, and two
+forces clash exactly when no lawful conduct fits both: the square of
+opposition of deontic logic, proved rather than drawn. -/
+
+/-- Lawful conduct for one act in one case. -/
+structure Conduct where
+  doing : Bool
+  notDoing : Bool
+  deriving DecidableEq, Repr
+
+/-- What a force asks of lawful conduct. -/
+def Force.allows : Force → Conduct → Bool
+  | .must, k => k.doing && !k.notDoing
+  | .mustNot, k => !k.doing && k.notDoing
+  | .may, k => k.doing
+  | .mayNot, k => k.notDoing
+
+/-- Conduct is lawful at all: something is lawful, doing or not doing. -/
+def Conduct.coherent (k : Conduct) : Bool := k.doing || k.notDoing
+
+/-- Two forces clash exactly when no coherent conduct satisfies both. -/
+theorem Force.clash_iff (a b : Force) :
+    a.Clash b ↔ ∀ k : Conduct, ¬ (a.allows k = true ∧ b.allows k = true) := by
+  have h : ∀ k : Conduct, k = ⟨k.doing, k.notDoing⟩ := fun _ => rfl
+  cases a <;> cases b <;> simp only [Force.Clash, Force.allows] <;>
+    first
+    | (constructor
+       · intro _ k; rw [h k]; cases k.doing <;> cases k.notDoing <;> simp
+       · intro _; trivial)
+    | (constructor
+       · intro hf; exact hf.elim
+       · intro hk
+         first
+         | exact (hk ⟨true, false⟩ (by decide)).elim
+         | exact (hk ⟨false, true⟩ (by decide)).elim
+         | exact (hk ⟨true, true⟩ (by decide)).elim)
+
+/-- The duals: a duty to act is a prohibition of not acting. `a.onOmission`
+is the force on the omission that means the same as `a` on the act. -/
+def Force.onOmission : Force → Force
+  | .must => .mustNot
+  | .mustNot => .must
+  | .may => .mayNot
+  | .mayNot => .may
+
+theorem Force.onOmission_involutive (a : Force) : a.onOmission.onOmission = a := by
+  cases a <;> rfl
+
+/-- Swapping act and omission. -/
+def Conduct.swap (k : Conduct) : Conduct := ⟨k.notDoing, k.doing⟩
+
+/-- A force on the omission asks of conduct what the original asks of the swapped conduct. -/
+theorem Force.allows_onOmission (a : Force) (k : Conduct) :
+    a.onOmission.allows k = a.allows k.swap := by
+  cases a <;> simp [Force.onOmission, Force.allows, Conduct.swap, Bool.and_comm]
+
 /-- What kind of rule a provision states. -/
 inductive Kind where
   /-- "shall", "must", "is required to". US `duty`, CA `duty`, TX `obligation`. -/

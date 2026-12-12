@@ -34,3 +34,21 @@ jobs:
         with:
           auto-config: false
           build: true
+
+  trust:
+    name: No sorry or native_decide
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      # CaseLaw's documented `Settled` stubs are the only place `sorry` may appear.
+      - run: |
+          ! grep -rnE '(by|<;>|;)\s*(native_decide|sorry)\b|:=\s*sorry\b' LawCore --include='*.lean' | grep -v '^LawCore/CaseLaw.lean'
+
+  mirrors:
+    name: Interop mirrors match upstream
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/check_mirrors.py
