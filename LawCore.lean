@@ -6,6 +6,7 @@ import LawCore.Norm
 import LawCore.Quantity
 import LawCore.Day
 import LawCore.Logic
+import LawCore.Held
 import LawCore.CaseLaw
 import LawCore.Fault
 import LawCore.Example
