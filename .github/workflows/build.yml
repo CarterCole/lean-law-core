@@ -1,0 +1,36 @@
+name: lake build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Lean ${{ matrix.lean }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The README says 4.23 through 4.36. These are the ends of that range
+        # (4.36.0 is what `lean-toolchain` pins) and 4.35.0 between them.
+        lean: ['4.23.0', '4.35.0', '4.36.0']
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Lean ${{ matrix.lean }}
+        run: echo "leanprover/lean4:v${{ matrix.lean }}" > lean-toolchain
+
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: true
