@@ -31,6 +31,7 @@ Not legal advice.
 | `LawCore.Quantity` | `Cents`, and `Amount`, an exact rational | Texas, Canada |
 | `LawCore.Day` | `date y m d` the kernel can compute with; weekdays; `InForce` periods | Texas |
 | `LawCore.Logic` | `Rule`, `Law`, `Consistent`, `Complete`, `Contradiction`, `Gap`, law on a given day | US (adapted) |
+| `LawCore.Held` | `Held.of`: how a cited provision stood on the day the citing words came into force (ended after, on or before that day, started later, never printed), as decidable propositions | Canada and Switzerland rechecks |
 | `LawCore.CaseLaw` | `OpenQuestion`, opaque `Settled`, `Ruling`: questions the text leaves open and the courts' answers | Texas |
 | `LawCore.Fault` | `FaultKind` and `FaultFamily`, for tagging results across jurisdictions | US (subset) |
 | `LawCore.Example` | a toy two-code corpus checked end to end | |
